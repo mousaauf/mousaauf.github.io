@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أكاديمية تبيان</title>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --bg-color: #000000;
+            --card-bg: #1a1a1a;
+            --text-color: #ffffff;
+            --nav-bg: #111111;
+            --input-bg: #000000;
+            --input-text: #ffffff;
+            --btn-lesson-bg: #222222;
+        }
+
+        .light-mode {
+            --bg-color: #ffffff;
+            --card-bg: #f5f5f5;
+            --text-color: #222222;
+            --nav-bg: #eeeeee;
+            --input-bg: #ffffff;
+            --input-text: #000000;
+            --btn-lesson-bg: #e0e0e0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        button, .card-btn, nav ul li a, .theme-fab, .schedule-big-btn, .lesson-btn, .arrow-btn {
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.2s, color 0.2s;
+        }
+        button:active, .card-btn:active, nav ul li a:active, .schedule-big-btn:active {
+            transform: scale(0.95);
+        }
+
+        header {
+            background-color: var(--nav-bg);
+            border-bottom: 2px solid var(--gold);
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav { display: flex; justify-content: space-between; align-items: center; }
+        
+        .logo-text { 
+            font-size: 1.6rem; 
+            color: var(--gold); 
+            font-weight: bold; 
+            user-select: none; 
+            cursor: default; 
+        }
+        
+        nav ul { display: flex; list-style: none; }
+        nav ul li { margin-right: 20px; }
+        nav ul li a { color: var(--text-color); text-decoration: none; font-weight: 500; }
+        nav ul li a:hover { color: var(--gold); }
+
+        .theme-fab {
+            position: fixed; bottom: 30px; left: 30px; width: 50px; height: 50px;
+            background-color: var(--gold); color: black; border: none; border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3); display: flex;
+            justify-content: center; align-items: center; font-size: 1.2rem; z-index: 2000;
+        }
+
+        .page { display: none; padding: 40px 5%; min-height: 85vh; text-align: center; }
+        .active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .section-title {
+            color: var(--gold); font-size: 1.8rem; margin: 60px 0 25px;
+            text-align: right; border-right: 5px solid var(--gold); padding-right: 15px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 900px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } }
+
+        .card { background: var(--card-bg); border-radius: 12px; overflow: hidden; border: 1px solid rgba(212, 175, 55, 0.2); position: relative; }
+        .card-img { width: 100%; height: 180px; background-color: #222; object-fit: cover; }
+        .card-content { padding: 15px; text-align: right; }
+        .card-title { color: var(--gold); font-size: 1.1rem; margin-bottom: 10px; }
+        
+        .card-btn {
+            display: block; width: 100%; padding: 10px; background-color: var(--gold);
+            color: #000; text-decoration: none; font-weight: bold; border-radius: 6px;
+            margin-top: 10px; text-align: center; border: none;
+        }
+
+        .about-box { 
+            background: var(--card-bg); padding: 30px; border-radius: 15px; 
+            border-right: 8px solid var(--gold); max-width: 85%; margin: 20px auto; text-align: right;
+        }
+
+        .dashboard-header-block {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+        @media (max-width: 650px) {
+            .dashboard-header-block { flex-direction: column; text-align: center; }
+        }
+
+        .student-info-side { flex: 1; }
+
+        .schedule-big-btn {
+            width: 160px;
+            height: 160px;
+            background: rgba(212, 175, 55, 0.08);
+            border: 2px dashed var(--gold);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            padding: 15px;
+            gap: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .schedule-big-btn:hover {
+            background: var(--gold);
+            color: #000;
+            border-style: solid;
+        }
+        .schedule-big-btn .icon { font-size: 2.5rem; }
+
+        .stats-main-container {
+            margin-bottom: 35px;
+            text-align: right;
+        }
+        .stat-large-box {
+            background: linear-gradient(135deg, var(--card-bg), rgba(212, 175, 55, 0.1));
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid var(--gold);
+            display: inline-block;
+            min-width: 280px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+        .stat-large-box h4 { font-size: 1.1rem; opacity: 0.8; margin-bottom: 5px; }
+        .stat-large-box .num { font-size: 2.5rem; color: var(--gold); font-weight: bold; }
+
+        .courses-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .course-stat-mini-card {
+            background: var(--card-bg);
+            border: 1px dashed rgba(212, 175, 55, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: right;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        .course-stat-mini-card h5 { color: var(--gold); font-size: 1rem; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .course-stat-mini-card p { font-size: 1.2rem; font-weight: bold; }
+
+        .embedded-form-wrapper {
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 12px;
+            overflow: hidden;
+            background: #111;
+        }
+        .embedded-form-wrapper iframe {
+            width: 100%;
+            height: 750px; 
+            border: none;
+            display: block;
+        }
+
+        .login-card { max-width: 400px; margin: 30px auto; padding: 30px; background: var(--card-bg); border: 1px solid var(--gold); border-radius: 10px; }
+        
+        .login-card input, .admin-section input, .admin-section textarea, .modal-body input { 
+            width: 100%; padding: 12px; margin: 10px 0; 
+            background: var(--input-bg); 
+            border: 1px solid var(--gold); 
+            color: var(--input-text); 
+            border-radius: 5px; text-align: right; direction: rtl;
+        }
+
+        .password-container { position: relative; width: 100%; }
+        .password-container input { padding-left: 45px; }
+        .toggle-password {
+            position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: var(--gold); font-size: 1.2rem; cursor: pointer; user-select: none;
+            z-index: 10;
+        }
+
+        .admin-grid { display: grid; grid-template-columns: 1fr; gap: 30px; margin-top: 30px; text-align: right; }
+        .admin-card { background: var(--card-bg); padding: 25px; border-radius: 12px; border: 1px dashed var(--gold); }
+        .admin-del-btn { background: #ff4d4d; color: white; border: none; padding: 8px 12px; border-radius: 5px; margin-top: 10px; cursor: pointer; width: 100%; font-weight: bold; transition: background 0.2s; }
+        .admin-del-btn:hover { background: #cc0000; }
+
+        .lessons-container {
+            margin-top: 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        @media (max-width: 500px) { .lessons-container { grid-template-columns: 1fr; } }
+
+        .lesson-item-wrapper {
+            display: flex;
+            flex-direction: column;
+            text-align: right;
+            gap: 3px;
+        }
+
+        .lesson-date-badge {
+            font-size: 0.75rem;
+            opacity: 0.6;
+            color: var(--text-color);
+            padding-right: 4px;
+        }
+
+        .lesson-btn {
+            background: var(--btn-lesson-bg); 
+            color: var(--text-color); 
+            border: 1px solid var(--gold);
+            padding: 12px; border-radius: 8px; font-weight: bold; text-align: center;
+            display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none;
+            width: 100%;
+        }
+        .lesson-btn:hover { background: var(--gold); color: #000; }
+
+        .lesson-btn.locked {
+            background: #333333 !important;
+            color: #888888 !important;
+            border-color: #555555 !important;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        .light-mode .lesson-btn.locked {
+            background: #e0e0e0 !important;
+            color: #777777 !important;
+            border-color: #cccccc !important;
+        }
+
+        /* تنسيقات صندوق التقييم والتعليقات الجديد */
+        .rating-stars {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-start;
+            margin: 10px 0;
+            font-size: 1.8rem;
+            direction: ltr;
+        }
+        .rating-stars span {
+            cursor: pointer;
+            color: #444;
+            transition: color 0.2s;
+        }
+        .rating-stars span.active {
+            color: var(--gold);
+        }
+
+        /* تنسيقات سلايدر الآراء والتعليقات بالرئيسية */
+        .carousel-container {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+            overflow: hidden;
+            background: var(--card-bg);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 15px;
+            padding: 40px 60px;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .review-slide {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.4s;
+            width: 100%;
+        }
+        .review-slide.active-slide {
+            display: block;
+        }
+        .review-name {
+            font-size: 1.3rem;
+            color: var(--gold);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .review-course {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-bottom: 10px;
+        }
+        .review-stars {
+            color: var(--gold);
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+        .review-text {
+            font-size: 1.1rem;
+            font-style: italic;
+            line-height: 1.7;
+        }
+        .arrow-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(212, 175, 55, 0.15);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            z-index: 10;
+        }
+        .arrow-btn:hover {
+            background: var(--gold);
+            color: #000;
+        }
+        .arrow-left { left: 15px; }
+        .arrow-right { right: 15px; }
+
+        .custom-alert-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); display: none; justify-content: center;
+            align-items: center; z-index: 3000; animation: fadeIn 0.2s;
+        }
+        .custom-alert-box {
+            background: var(--card-bg); border: 2px solid var(--gold); padding: 25px;
+            border-radius: 15px; text-align: center; max-width: 400px; width: 90%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+        }
+
+        footer { 
+            text-align: center; 
+            padding: 30px; 
+            border-top: 1px solid var(--gold); 
+            opacity: 0.9; 
+        }
+        .telegram-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.95rem;
+            transition: opacity 0.2s;
+        }
+        .telegram-link:hover {
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+
+    <button class="theme-fab" onclick="toggleTheme()">🌓</button>
+
+    <!-- نافذة التنبيهات المخصصة للموقع -->
+    <div id="customAlert" class="custom-alert-overlay">
+        <div class="custom-alert-box">
+            <p id="customAlertText" style="font-size: 1.1rem; color: var(--text-color);"></p>
+            <button class="card-btn" style="width: auto; padding: 5px 25px; display: inline-block; margin-top:20px;" onclick="closeAlert()">موافق</button>
+        </div>
+    </div>
+
+    <!-- نافذة تسجيل دخول الإدارة الفخمة -->
+    <div id="adminLoginModal" class="custom-alert-overlay">
+        <div class="custom-alert-box" style="text-align: right;">
+            <h3 style="color: var(--gold); text-align: center; margin-bottom: 15px;">🔐 تسجيل دخول الإدارة</h3>
+            <div class="modal-body">
+                <label style="font-size: 0.9rem; color: var(--gold);">كود المسؤول الإداري:</label>
+                <input type="text" id="modalAdminId" placeholder="أدخل كود الإدارة">
+                
+                <label style="font-size: 0.9rem; color: var(--gold); margin-top: 10px; display: block;">كلمة المرور السرية:</label>
+                <div class="password-container">
+                    <input type="password" id="modalAdminPass" placeholder="أدخل كلمة المرور">
+                    <span class="toggle-password" onclick="toggleModalAdminPassword('modalAdminPass')">👁️</span>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="card-btn" style="margin:0; background:#5cb85c; color:white;" onclick="submitAdminLogin()">تأكيد الدخول</button>
+                <button class="card-btn" style="margin:0; background:#ff4d4d; color:white;" onclick="closeAdminModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <nav>
+            <div class="logo-text" ondblclick="openAdminLoginModal()">أكاديمية تبيان</div>
+            <ul>
+                <li><a onclick="showPage('home')">الرئيسية</a></li>
+                <li><a onclick="showPage('about')">من نحن</a></li>
+                <li><a onclick="showPage('contact')">تواصل معنا</a></li>
+                <li><a onclick="showPage('register')">سجل الآن</a></li>
+                <li><a id="navProfileBtn" onclick="showPage('profile')">صفحتي التعليمية</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- الرئيسية -->
+    <div id="home" class="page active">
+        <div style="padding: 20px 0;">
+            <h1 style="font-size: 3.5rem; color: var(--gold);">تِبيان</h1>
+            <p style="font-size: 1.3rem;">"ونزلنا عليك الكتاب تبيانًا"</p>
+        </div>
+
+        <h2 class="section-title">الدورات المتاحة</h2>
+        <div id="coursesGrid" class="cards-grid"></div>
+
+        <!-- تم حذف قسم المسابقات واستبداله بقسم آراء الطلاب الفخم المحدث -->
+        <h2 class="section-title">قالوا عن تِبيان 💬</h2>
+        <div class="carousel-container">
+            <button class="arrow-btn arrow-left" onclick="prevSlide()">&lt;</button>
+            <div id="reviewsSliderWrapper" style="width: 100%;">
+                <p style="opacity: 0.6;">جاري تحميل آراء الطلاب...</p>
+            </div>
+            <button class="arrow-btn arrow-right" onclick="nextSlide()">&gt;</button>
+        </div>
+    </div>
+
+    <!-- من نحن -->
+    <div id="about" class="page">
+        <h2 style="color: var(--gold); margin-bottom: 30px;">تعريف الأكاديمية</h2>
+        <div class="about-box" style="max-width: 700px; margin: 0 auto;">
+            <p id="aboutTextContent" style="font-size: 1.3rem; white-space: pre-wrap;">جاري تحميل البيانات...</p>
+        </div>
+    </div>
+
+    <!-- تواصل معنا -->
+    <div id="contact" class="page">
+        <h2 style="color: var(--gold); margin-bottom: 20px;">تواصل معنا</h2>
+        <div class="embedded-form-wrapper">
+            <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSe8BjWtCewMld104LB6CPUTY05CP2F5hamYoc7Zyx475DX8vQ/viewform?embedded=true"></iframe>
+        </div>
+    </div>
+
+    <!-- التسجيل -->
+    <div id="register" class="page">
+        <h2 style="color: var(--gold); margin-bottom: 20px;">التسجيل في الدورات</h2>
+        <div id="registerContainer" class="embedded-form-wrapper"></div>
+    </div>
+
+    <!-- صفحة الطلاب والدخول -->
+    <div id="profile" class="page">
+        <div id="loginSection">
+            <h2 style="color: var(--gold);">دخول الطلاب</h2>
+            <div class="login-card">
+                <input type="text" id="studentIdInput" placeholder="أدخل الكود الخاص بك">
+                <div class="password-container">
+                    <input type="password" id="studentPasswordInput" placeholder="أدخل كلمة المرور">
+                    <span class="toggle-password" onclick="togglePasswordVisibility('studentPasswordInput')">👁️</span>
+                </div>
+                <button id="loginBtn" class="card-btn" onclick="handleStudentLogin()">دخول</button>
+            </div>
+        </div>
+
+        <!-- لوحة الطالب التعليمية -->
+        <div id="studentDashboardSection" class="admin-section" style="display: none; text-align: right;">
+            <h2 style="color: var(--gold); margin-bottom: 20px; text-align: center;">مرحباً بك في صفحتك التعليمية 👋</h2>
+            
+            <div class="about-box" style="max-width: 700px; margin: 20px auto;">
+                <div class="dashboard-header-block">
+                    <div class="student-info-side">
+                        <p style="font-size: 1.2rem; margin-bottom: 10px;">👤 <strong>اسم الطالب:</strong> <span id="lblStudentName" style="color: var(--gold);">---</span></p>
+                        <p style="font-size: 1.2rem; margin-bottom: 10px;">🆔 <strong>الكود التعليمي:</strong> <span id="lblStudentId">---</span></p>
+                        <p style="font-size: 1.2rem; margin-bottom: 10px;">📚 <strong>الدورة المسجل بها:</strong> <span id="lblStudentCourse" style="color: #5cb85c; font-weight: bold;">---</span></p>
+                    </div>
+                    
+                    <a id="btnStudentSchedule" href="#" target="_blank" class="schedule-big-btn">
+                        <span class="icon">📅</span>
+                        <span>جدول المقررات والخطط</span>
+                    </a>
+                </div>
+                
+                <hr style="border: 0; border-top: 1px dashed var(--gold); opacity: 0.3; margin: 20px 0;">
+                <h3 style="color: var(--gold); font-size: 1.1rem; margin-bottom: 15px;">📖 روابط حصصك ومقرراتك المباشرة:</h3>
+                <div id="studentLessonsContainer" class="lessons-container"></div>
+
+                <!-- قسم قيمنا الجديد داخل لوحة الطالب المحدثة -->
+                <hr style="border: 0; border-top: 1px dashed var(--gold); opacity: 0.3; margin: 30px 0;">
+                <h3 style="color: var(--gold); font-size: 1.1rem; margin-bottom: 10px;">⭐ شاركنا رأيك وقيم تجربتك بالأكاديمية:</h3>
+                <div style="background: rgba(212, 175, 55, 0.04); padding: 15px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.15);">
+                    <label style="font-size:0.9rem; opacity:0.8;">اضغط على النجوم للتحديد:</label>
+                    <div class="rating-stars" id="starRatingContainer">
+                        <span onclick="setRating(1)">★</span>
+                        <span onclick="setRating(2)">★</span>
+                        <span onclick="setRating(3)">★</span>
+                        <span onclick="setRating(4)">★</span>
+                        <span onclick="setRating(5)">★</span>
+                    </div>
+                    <textarea id="studentCommentText" rows="3" placeholder="اكتب تعليقك أو مراجعتك الصادقة هنا..." style="width:100%; padding:10px; background:var(--input-bg); border:1px solid var(--gold); color:var(--input-text); border-radius:5px; margin-top:10px; text-align:right; resize:none;"></textarea>
+                    <button class="card-btn" style="width:auto; padding:8px 25px; margin-top:10px;" onclick="submitReview()">إرسال التقييم والتعليق 🚀</button>
+                </div>
+            </div>
+            
+            <button class="card-btn" style="width: auto; padding: 10px 30px; margin: 20px auto 0; display: block;" onclick="logout()">تسجيل الخروج</button>
+        </div>
+
+        <!-- لوحة الإدارة -->
+        <div id="adminSection" class="admin-section" style="display: none;">
+            <h2 style="color: var(--gold); margin-bottom: 20px;">لوحة الإدارة والمتابعة العامة</h2>
+            
+            <div class="stats-main-container">
+                <div class="stat-large-box">
+                    <h4>👥 إجمالي الطلاب المقيدين حالياً</h4>
+                    <div id="adminTotalStudentsCount" class="num">0</div>
+                </div>
+                
+                <h3 style="color: var(--gold); font-size: 1.1rem; margin-bottom: 10px;">📊 توزيع الطلاب على الدورات النشطة:</h3>
+                <div id="adminActiveCoursesStatsGrid" class="courses-stats-grid"></div>
+            </div>
+            
+            <div class="admin-grid">
+                <div class="admin-card">
+                    <h3 style="color: var(--gold); margin-bottom:15px;">⚙️ تعديل المحتوى العام والفورم</h3>
+                    <label style="color: var(--gold); font-weight: bold;">نص "من نحن":</label>
+                    <textarea id="adminAboutInput" rows="3"></textarea>
+                    
+                    <label style="color: var(--gold); font-weight: bold;">كود الـ HTML / التضمين الخاص بفورم التسجيل:</label>
+                    <textarea id="adminRegisterInput" rows="4" placeholder="ضع هنا كود الـ iframe أو الـ HTML الكامل للفورم"></textarea>
+                    
+                    <button class="card-btn" onclick="saveGeneralSettings()">حفظ وتحديث المحتوى</button>
+                    
+                    <hr style="margin:20px 0; border:0; border-top:1px dashed var(--gold); opacity:0.3;">
+                    
+                    <h3 style="color: var(--gold); margin-bottom:15px;">🔐 تغيير بيانات الإدارة</h3>
+                    <label style="color: var(--gold); font-weight: bold;">كود دخول الإدارة الجديد:</label>
+                    <input type="text" id="adminNewIdInput">
+                    <label style="color: var(--gold); font-weight: bold;">كلمة مرور الإدارة الجديدة:</label>
+                    <div class="password-container">
+                        <input type="password" id="adminNewPassInput">
+                        <span class="toggle-password" style="left:10px;" onclick="togglePasswordVisibility('adminNewPassInput')">👁️</span>
+                    </div>
+                    <button class="card-btn" onclick="saveAdminAuthSettings()">تحديث بيانات الدخول</button>
+                </div>
+            </div>
+
+            <div class="about-box" style="max-width: 100%; margin-top: 30px;">
+                <h3 style="color: var(--gold); margin-bottom: 20px; text-align: right; border-bottom: 1px dashed var(--gold); padding-bottom: 10px;">🗑️ إدارة وحذف الكروت الحالية المضافة من القاعدة</h3>
+                <div id="adminItemsManagementGrid" class="cards-grid"></div>
+            </div>
+
+            <button class="card-btn" style="width: auto; padding: 10px 30px; margin: 30px auto 0; background: transparent; color: var(--gold); border: 1px solid var(--gold);" onclick="logout()">تسجيل خروج الإدارة</button>
+        </div>
+    </div>
+
+    <footer>
+        <div>&copy; 2026 أكاديمية تبيان</div>
+        <a href="https://t.me/Tibyan_Islamic_Academy" target="_blank" class="telegram-link">📢 تابعنا على تليجرام</a>
+    </footer>
+
+    <script>
+        const AIRTABLE_PAT = "pat4uy3neoWuCneYL.2433b26b6acdb7b90e9c7d5d83fadef4795c0ad3d7d704c6f66c36f8efc442e7"; 
+        const BASE_ID = "appFeYvVdJqDO2gOb";      
+        const SETTINGS_TABLE = "Settings";
+        const STUDENTS_TABLE = "Students"; 
+        const REVIEWS_TABLE = "Reviews"; // اسم جدول الآراء الجديد
+
+        let globalSettingsRecords = [];
+        let liveAdminId = "admin";
+        let liveAdminPass = "admin123";
+        
+        let isAdminLoggedIn = false; // تذكر حالة الدخول للإدارة أثناء التنقل
+        let currentSelectedRating = 0; // تخزين النجوم المختارة حالياً من الطالب
+        let currentSlideIndex = 0; // مؤشر سلايدر التعليقات الحالي
+
+        let currentActiveStudentName = "";
+        let currentActiveStudentCourse = "";
+
+        window.onload = function() {
+            applySavedTheme();
+            loadMainPageData();
+            loadReviewsData();
+        };
+
+        function applySavedTheme() {
+            if (localStorage.getItem('theme') === 'light') document.body.classList.add('light-mode');
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            localStorage.setItem('theme', document.body.classList.contains('light-mode') ? 'light' : 'dark');
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            // تحديث ظهور أزرار الحذف بناء على حالة تسجيل دخول الإدارة المستمرة
+            updateReviewDeleteButtonsVisibility();
+            window.scrollTo(0,0);
+        }
+
+        function showAlert(message) {
+            document.getElementById('customAlertText').innerText = message;
+            document.getElementById('customAlert').style.display = 'flex';
+        }
+
+        function closeAlert() { document.getElementById('customAlert').style.display = 'none'; }
+
+        function togglePasswordVisibility(inputId) {
+            const passInput = document.getElementById(inputId);
+            passInput.type = (passInput.type === "password") ? "text" : "password";
+        }
+
+        function toggleModalAdminPassword(inputId) {
+            const passInput = document.getElementById(inputId);
+            passInput.type = (passInput.type === "password") ? "text" : "password";
+        }
+
+        function openAdminLoginModal() {
+            document.getElementById('modalAdminId').value = '';
+            document.getElementById('modalAdminPass').value = '';
+            document.getElementById('adminLoginModal').style.display = 'flex';
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminLoginModal').style.display = 'none';
+        }
+
+        async function submitAdminLogin() {
+            const adminId = document.getElementById('modalAdminId').value.trim();
+            const adminPass = document.getElementById('modalAdminPass').value.trim();
+
+            if(!adminId || !adminPass) {
+                showAlert("برجاء ملء الحقول المطلوبة أولاً!");
+                return;
+            }
+
+            try {
+                const url = `https://api.airtable.com/v0/${BASE_ID}/${SETTINGS_TABLE}`;
+                const response = await fetch(url, { headers: { Authorization: `Bearer ${AIRTABLE_PAT}` } });
+                const data = await response.json();
+                const records = data.records || [];
+
+                let currentAdminId = liveAdminId;
+                let currentAdminPass = liveAdminPass;
+
+                const authRecord = records.find(r => r.fields.Key === 'AdminAuth');
+                if(authRecord) {
+                    currentAdminId = String(authRecord.fields.Title || "admin").trim();
+                    currentAdminPass = String(authRecord.fields.Value || "admin123").trim();
+                }
+
+                if (adminId === currentAdminId && adminPass === currentAdminPass) {
+                    closeAdminModal();
+                    isAdminLoggedIn = true; // حفظ حالة الدخول نشطة
+                    document.getElementById('loginSection').style.display = 'none';
+                    document.getElementById('studentDashboardSection').style.display = 'none';
+                    document.getElementById('adminSection').style.display = 'block';
+                    document.getElementById('navProfileBtn').innerText = "لوحة الإدارة 👑";
+                    showPage('profile');
+                    showAlert("مرحباً بك يا مسؤول، تم الدخول للوحة التحكم بنجاح! 👑");
+                } else {
+                    showAlert("بيانات الدخول الإدارية غير صحيحة! حاول مجدداً.");
+                }
+            } catch(e) {
+                showAlert("حدث خطأ أثناء الاتصال بقاعدة البيانات للتحقق.");
+            }
+        }
+
+        async function loadMainPageData() {
+            try {
+                const urlSettings = `https://api.airtable.com/v0/${BASE_ID}/${SETTINGS_TABLE}`;
+                const responseSettings = await fetch(urlSettings, { headers: { Authorization: `Bearer ${AIRTABLE_PAT}` } });
+                const dataSettings = await responseSettings.json();
+                globalSettingsRecords = dataSettings.records || [];
+
+                const urlStudents = `https://api.airtable.com/v0/${BASE_ID}/${STUDENTS_TABLE}`;
+                const responseStudents = await fetch(urlStudents, { headers: { Authorization: `Bearer ${AIRTABLE_PAT}` } });
+                const dataStudents = await responseStudents.json();
+                const studentRecords = dataStudents.records || [];
+                
+                let studentsCount = 0;
+                let courseStatsMap = {};
+
+                studentRecords.forEach(r => {
+                    const f = r.fields;
+                    if(f.ID !== undefined && f.ID !== null) {
+                        studentsCount++;
+                        let cName = f.CourseName || f.Course || "دورات أخرى غير محددة";
+                        cName = String(cName).trim();
+                        if(cName) {
+                            courseStatsMap[cName] = (courseStatsMap[cName] || 0) + 1;
+                        }
+                    }
+                });
+                
+                document.getElementById('adminTotalStudentsCount').innerText = studentsCount;
+
+                const activeCoursesStatsGrid = document.getElementById('adminActiveCoursesStatsGrid');
+                activeCoursesStatsGrid.innerHTML = '';
+                
+                let hasActiveCourses = false;
+                for (const [courseName, count] of Object.entries(courseStatsMap)) {
+                    if (count >= 1) {
+                        hasActiveCourses = true;
+                        activeCoursesStatsGrid.innerHTML += `
+                            <div class="course-stat-mini-card">
+                                <h5>📚 ${courseName}</h5>
+                                <p>${count} طلاب مقيدين</p>
+                            </div>
+                        `;
+                    }
+                }
+                if(!hasActiveCourses) {
+                    activeCoursesStatsGrid.innerHTML = `<p style="opacity:0.6; font-size:0.9rem;">لا توجد دورات نشطة بها طلاب حالياً.</p>`;
+                }
+
+                const coursesGrid = document.getElementById('coursesGrid');
+                const managementGrid = document.getElementById('adminItemsManagementGrid');
+                
+                coursesGrid.innerHTML = '';
+                managementGrid.innerHTML = '';
+
+                let aboutText = "";
+                let registerHtmlCode = "";
+
+                globalSettingsRecords.forEach(record => {
+                    const f = record.fields;
+
+                    if(f.Key === 'AdminAuth') {
+                        liveAdminId = String(f.Title || "admin").trim();
+                        liveAdminPass = String(f.Value || "admin123").trim();
+                        document.getElementById('adminNewIdInput').value = liveAdminId;
+                        document.getElementById('adminNewPassInput').value = liveAdminPass;
+                    }
+                    else if(f.Key === 'AboutText') {
+                        aboutText = f.Title;
+                        document.getElementById('adminAboutInput').value = f.Title;
+                    } else if(f.Key === 'RegisterForm') {
+                        registerHtmlCode = f.Link || '';
+                        document.getElementById('adminRegisterInput').value = f.Link || '';
+                    } else if(f.Key === 'Course' || f.Key === 'Activity') {
+                        
+                        let finalImg = "https://via.placeholder.com/180";
+                        if(f.ImageFile && f.ImageFile.length > 0) {
+                            finalImg = f.ImageFile[0].url;
+                        } else if (f.Image) {
+                            finalImg = f.Image;
+                        }
+                        
+                        let btnOnClickAction = `showPage('register')`;
+                        if(f.ActionType === 'link' && f.Link) {
+                            btnOnClickAction = `window.open('${f.Link}', '_blank')`;
+                        }
+
+                        const cardHtml = `
+                            <div class="card">
+                                <img src="${finalImg}" class="card-img" alt="صورة الكارت">
+                                <div class="card-content">
+                                    <h3 class="card-title">${f.Title || 'بدون عنوان'}</h3>
+                                    <button class="card-btn" onclick="${btnOnClickAction}">سجل الآن</button>
+                                </div>
+                            </div>
+                        `;
+
+                        const managementHtml = `
+                            <div class="card" style="padding:15px; text-align:right; border: 1px solid rgba(255, 77, 77, 0.3);">
+                                <h4 style="color:var(--gold); margin-bottom:5px;">${f.Title || 'بدون عنوان'}</h4>
+                                <p style="font-size:0.85rem; opacity:0.7;">النوع: ${f.Key === 'Course' ? 'دورة تعليمية' : 'مسابقة / نشاط'}</p>
+                                <button class="admin-del-btn" onclick="deleteItem('${record.id}')">حذف نهائي من القاعدة 🗑️</button>
+                            </div>
+                        `;
+
+                        if(f.Key === 'Course') coursesGrid.innerHTML += cardHtml;
+                        managementGrid.innerHTML += managementHtml;
+                    }
+                });
+
+                document.getElementById('aboutTextContent').innerText = aboutText || "لم يتم كتابة تعريف بعد.";
+
+                const regContainer = document.getElementById('registerContainer');
+                if(registerHtmlCode) {
+                    if(registerHtmlCode.includes('<iframe')) {
+                        let cleanIframe = registerHtmlCode.replace(/height=".*?"/g, 'style="width:100%; height:750px; border:none;"');
+                        cleanIframe = cleanIframe.replace(/border=".*?"/g, '');
+                        regContainer.innerHTML = cleanIframe;
+                    } else {
+                        regContainer.innerHTML = registerHtmlCode;
+                    }
+                } else {
+                    regContainer.innerHTML = `<p style="opacity:0.7; padding: 40px 0;">لا يوجد كود تسجبل حالي مرفوع.</p>`;
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        async function deleteItem(recordId) {
+            if(!confirm("هل أنت متأكد تماماً من رغبتك في حذف هذا الكارت نهائياً؟")) return;
+            try {
+                const response = await fetch(`https://api.airtable.com/v0/${BASE_ID}/${SETTINGS_TABLE}/${recordId}`, {
+                    method: "DELETE",
+                    headers: { Authorization: `Bearer ${AIRTABLE_PAT}` }
+                });
+                if(response.ok) {
+                    showAlert("تم حذف الكارت بنجاح وإزالته من قاعدة البيانات فوراً! 🗑️");
+                    loadMainPageData();
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        async function handleStudentLogin() {
+            const idInput = document.getElementById('studentIdInput').value.trim();
+            const passwordInput = document.getElementById('studentPasswordInput').value.trim();
+
+            if(!idInput || !passwordInput) {
+                showAlert("برجاء إدخال الكود وكلمة المرور أولاً!");
+                return;
+            }
+
+            const loginBtn = document.getElementById('loginBtn');
+            loginBtn.innerText = "جاري التحقق...";
+            loginBtn.disabled = true;
+
+            try {
+                const url = `https://api.airtable.com/v0/${BASE_ID}/${STUDENTS_TABLE}`;
+                const response = await fetch(url, { headers: { Authorization: `Bearer ${AIRTABLE_PAT}` } });
+                const data = await response.json();
+                const records = data.records || [];
+
+                let studentFound = null;
+
+                records.forEach(record => {
+                    const f = record.fields;
+                    if(f.ID !== undefined && f.ID !== null) {
+                        const recordUser = String(f.ID).trim();
+                        const recordPass = String(f.Password !== undefined && f.Password !== null ? f.Password : '').trim();
+
+                        if(recordUser === idInput && recordPass === passwordInput) {
+                            studentFound = f;
+                        }
+                    }
+                });
+
+                if(studentFound) {
+                    document.getElementById('loginSection').style.display = 'none';
+                    document.getElementById('adminSection').style.display = 'none';
+                    document.getElementById('studentDashboardSection').style.display = 'block';
+                    
+                    currentActiveStudentName = studentFound.Name || "طالب الأكاديمية";
+                    currentActiveStudentCourse = studentFound.CourseName || studentFound.Course || "دورة تعليمية";
+
+                    document.getElementById('lblStudentName').innerText = currentActiveStudentName;
+                    document.getElementById('lblStudentId').innerText = studentFound.ID || idInput;
+                    document.getElementById('lblStudentCourse').innerText = currentActiveStudentCourse;
+                    
+                    const scheduleBtn = document.getElementById('btnStudentSchedule');
+                    const scheduleLink = studentFound.Schedule || studentFound.Plan || "";
+                    if(scheduleLink) {
+                        scheduleBtn.href = scheduleLink;
+                        scheduleBtn.style.display = "flex";
+                    } else {
+                        scheduleBtn.href = "#";
+                        scheduleBtn.onclick = function(e) {
+                            e.preventDefault();
+                            showAlert("لم يتم رفع جدول المقررات الخاص بك بعد، يرجى مراجعة الإدارة.");
+                        };
+                    }
+
+                    const lessonsContainer = document.getElementById('studentLessonsContainer');
+                    lessonsContainer.innerHTML = ''; 
+
+                    let lessonsList = [];
+                    
+                    for (const [key, value] of Object.entries(studentFound)) {
+                        const lowerKey = key.toLowerCase();
+                        if ((lowerKey.startsWith('lesson') || lowerKey.startsWith('link')) && value) {
+                            const matchNum = key.match(/\d+/);
+                            const orderNum = matchNum ? parseInt(matchNum[0], 10) : 999;
+                            
+                            lessonsList.push({
+                                order: orderNum,
+                                originalKey: key,
+                                rawData: String(value).trim()
+                            });
+                        }
+                    }
+
+                    lessonsList.sort((a, b) => a.order - b.order);
+
+                    const localToday = new Date();
+                    localToday.setHours(0,0,0,0);
+
+                    let hasLinks = false;
+                    lessonsList.forEach(lesson => {
+                        hasLinks = true;
+                        let rawStr = lesson.rawData;
+                        
+                        let activationDateStr = "";
+                        let emojiStr = "";
+                        let lessonLink = "";
+
+                        const parts = rawStr.split('|').map(p => p.trim());
+
+                        if (parts.length === 3) {
+                            activationDateStr = parts[0];
+                            emojiStr = parts[1];
+                            lessonLink = parts[2];
+                        } else if (parts.length === 2) {
+                            if (parts[0].includes('-')) {
+                                activationDateStr = parts[0];
+                                lessonLink = parts[1];
+                            } else {
+                                emojiStr = parts[0];
+                                lessonLink = parts[1];
+                            }
+                        } else {
+                            lessonLink = parts[0];
+                        }
+
+                        const currentNum = lesson.order !== 999 ? lesson.order : '';
+                        const buttonLabel = `${emojiStr} مقرر رقم (${currentNum})`;
+
+                        if (activationDateStr) {
+                            const dateParts = activationDateStr.split('-');
+                            const targetD = parseInt(dateParts[0], 10);
+                            const targetM = parseInt(dateParts[1], 10) - 1; 
+                            const targetY = parseInt(dateParts[2], 10);
+
+                            const targetDate = new Date(targetY, targetM, targetD);
+                            targetDate.setHours(0,0,0,0);
+
+                            if (localToday >= targetDate) {
+                                lessonsContainer.innerHTML += `
+                                    <div class="lesson-item-wrapper">
+                                        <span class="lesson-date-badge">📅 تاريخ المقرر: ${activationDateStr}</span>
+                                        <a href="${lessonLink}" target="_blank" class="lesson-btn">${buttonLabel}</a>
+                                    </div>
+                                `;
+                            } else {
+                                lessonsContainer.innerHTML += `
+                                    <div class="lesson-item-wrapper">
+                                        <a href="#" class="lesson-btn locked" onclick="event.preventDefault(); showAlert('هذا المقرر غير متاح حالياً، سيتوفر تلقائياً في تاريخ: ${activationDateStr}');">🔒 مقرر رقم (${currentNum}) (متاح في ${activationDateStr})</a>
+                                    </div>
+                                `;
+                            }
+                        } else {
+                            lessonsContainer.innerHTML += `
+                                <div class="lesson-item-wrapper">
+                                    <a href="${lessonLink}" target="_blank" class="lesson-btn">${buttonLabel}</a>
+                                </div>
+                            `;
+                        }
+                    });
+
+                    if(!hasLinks) {
+                        lessonsContainer.innerHTML = `<p style="opacity:0.6; font-size:0.95rem; grid-column: 1 / -1; text-align:center;">لا توجد روابط مقررات مرفوعة لك حالياً.</p>`;
+                    }
+                    
+                    document.getElementById('navProfileBtn').innerText = "صفحتي التعليمية 🎓";
+                    showPage('profile');
+                    // تصفير واجهة التقييمات عند دخول طالب جديد
+                    setRating(0);
+                    document.getElementById('studentCommentText').value = '';
+                } else {
+                    showAlert("كود الطالب أو كلمة المرور غير صحيحة! يرجى إعادة المحاولة.");
+                }
+            } catch(e) {
+                showAlert("حدث خطأ في الاتصال بجدول الطلاب، يرجى المحاولة لاحقاً.");
+            } finally {
+                loginBtn.innerText = "دخول";
+                loginBtn.disabled = false;
+            }
+        }
+
+        // دالة تحديد عدد النجوم برمجياً وتلوينها
+        function setRating(starsCount) {
+            currentSelectedRating = starsCount;
+            const stars = document.querySelectorAll('#starRatingContainer span');
+            stars.forEach((star, index) => {
+                if (index < starsCount) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        // دالة رفع المراجعة الجديدة لجدول التقييمات
+        async function submitReview() {
+            const comment = document.getElementById('studentCommentText').value.trim();
+            if (currentSelectedRating === 0) {
+                showAlert("من فضلك اختر عدد النجوم للتقييم أولاً!");
+                return;
+            }
+            if (!comment) {
+                showAlert("من فضلك اكتب تعليقاً أو رأياً قبل الإرسال!");
+                return;
+            }
+
+            try {
+                const url = `https://api.airtable.com/v0/${BASE_ID}/${REVIEWS_TABLE}`;
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${AIRTABLE_PAT}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        fields: {
+                            Name: currentActiveStudentName,
+                            Course: currentActiveStudentCourse,
+                            Rating: currentSelectedRating,
+                            Comment: comment
+                        }
+                    })
+                });
+
+                if (response.ok) {
+                    showAlert("تم إرسال تقييمك بنجاح وسيظهر بالصفحة الرئيسية فوراً، شكراً لك! 🌟");
+                    document.getElementById('studentCommentText').value = '';
+                    setRating(0);
+                    loadReviewsData(); // إعادة تحميل السلايدر الرئيسي لتحديثه بالتعليق الجديد
+                } else {
+                    showAlert("فشل إرسال التقييم، يرجى التحقق من إعدادات الجدول وقاعدتك.");
+                }
+            } catch(e) {
+                showAlert("حدث خطأ أثناء الاتصال لرفع المراجعة.");
+            }
+        }
+
+        // جلب المراجعات وعرضها بداخل السلايدر في الرئيسية
+        async function loadReviewsData() {
+            try {
+                const url = `https://api.airtable.com/v0/${BASE_ID}/${REVIEWS_TABLE}`;
+                const response = await fetch(url, { headers: { Authorization: `Bearer ${AIRTABLE_PAT}` } });
+                const data = await response.json();
+                const records = data.records || [];
+
+                const wrapper = document.getElementById('reviewsSliderWrapper');
+                wrapper.innerHTML = '';
+
+                if (records.length === 0) {
+                    wrapper.innerHTML = `<p style="opacity: 0.6;">لا توجد تعليقات أو آراء مرفوعة حالياً.</p>`;
+                    return;
+                }
+
+                records.forEach((record, index) => {
+                    const f = record.fields;
+                    const starsHtml = '★'.repeat(f.Rating || 5) + '☆'.repeat(5 - (f.Rating || 5));
+                    
+                    wrapper.innerHTML += `
+                        <div class="review-slide ${index === 0 ? 'active-slide' : ''}" data-review-id="${record.id}">
+                            <div class="review-name">${f.Name || 'طالب مجهول'}</div>
+                            <div class="review-course">📖 ${f.Course || 'دورة تعليمية'}</div>
+                            <div class="review-stars">${starsHtml}</div>
+                            <div class="review-text">" ${f.Comment || ''} "</div>
+                            <button class="admin-del-btn review-delete-btn" style="display:none; max-width:200px; margin:15px auto 0;" onclick="deleteReview('${record.id}')">حذف هذا التعليق 🗑️</button>
+                        </div>
+                    `;
+                });
+
+                currentSlideIndex = 0;
+                updateReviewDeleteButtonsVisibility();
+            } catch (e) {
+                console.error("خطأ أثناء تحميل المراجعات:", e);
+            }
+        }
+
+        // التنقل بداخل سلايدر المراجعات
+        function showSlide(index) {
+            const slides = document.querySelectorAll('.review-slide');
+            if (slides.length === 0) return;
+
+            if (index >= slides.length) currentSlideIndex = 0;
+            else if (index < 0) currentSlideIndex = slides.length - 1;
+            else currentSlideIndex = index;
+
+            slides.forEach(slide => slide.classList.remove('active-slide'));
+            slides[currentSlideIndex].classList.add('active-slide');
+        }
+
+        function nextSlide() { showSlide(currentSlideIndex + 1); }
+        function prevSlide() { showSlide(currentSlideIndex - 1); }
+
+        // إظهار أو إخفاء زر الحذف بناءً على حالة تسجيل الدخول المستمرة للمسؤول
+        function updateReviewDeleteButtonsVisibility() {
+            const delButtons = document.querySelectorAll('.review-delete-btn');
+            delButtons.forEach(btn => {
+                btn.style.display = isAdminLoggedIn ? "block" : "none";
+            });
+        }
+
+        // حذف تعليق نهائياً من القاعدة للمسؤول الإداري
+        async function deleteReview(recordId) {
+            if(!confirm("هل تريد حذف هذا التقييم/التعليق نهائياً من الموقع والقاعدة؟")) return;
+            try {
+                const response = await fetch(`https://api.airtable.com/v0/${BASE_ID}/${REVIEWS_TABLE}/${recordId}`, {
+                    method: "DELETE",
+                    headers: { Authorization: `Bearer ${AIRTABLE_PAT}` }
+                });
+                if(response.ok) {
+                    showAlert("تم حذف التعليق بنجاح وإزالته فوراً! 🗑️");
+                    loadReviewsData();
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        async function saveGeneralSettings() {
+            const aboutText = document.getElementById('adminAboutInput').value.trim();
+            const registerLinkCode = document.getElementById('adminRegisterInput').value.trim();
+            const aboutRecord = globalSettingsRecords.find(r => r.fields.Key === 'AboutText');
+            const registerRecord = globalSettingsRecords.find(r => r.fields.Key === 'RegisterForm');
+            try {
+                if(aboutRecord) {
+                    await fetch(`https://api.airtable.com/v0/${BASE_ID}/${SETTINGS_TABLE}/${aboutRecord.id}`, {
+                        method: "PATCH", headers: { "Authorization": `Bearer ${AIRTABLE_PAT}`, "Content-Type": "application/json" },
+                        body: JSON.stringify({ fields: { "Title": aboutText } })
+                    });
+                }
+                if(registerRecord) {
+                    await fetch(`https://api.airtable.com/v0/${BASE_ID}/${SETTINGS_TABLE}/${registerRecord.id}`, {
+                        method: "PATCH", headers: { "Authorization": `Bearer ${AIRTABLE_PAT}`, "Content-Type": "application/json" },
+                        body: JSON.stringify({ fields: { "Link": registerLinkCode } })
+                    });
+                }
+                showAlert("تم حفظ المحتويات وتحديث الواجهة بالكامل! 🌟");
+                loadMainPageData();
+            } catch(e) { showAlert("خطأ أثناء تعديل الإعدادات العامة."); }
+        }
+
+        async function saveAdminAuthSettings() {
+            const newId = document.getElementById('adminNewIdInput').value.trim();
+            const newPass = document.getElementById('adminNewPassInput').value.trim();
+            if(!newId || !newPass) { showAlert("الحقول لا يمكن أن تكون فارغة!"); return; }
+            const authRecord = globalSettingsRecords.find(r => r.fields.Key === 'AdminAuth');
+            try {
+                if(authRecord) {
+                    const response = await fetch(`https://api.airtable.com/v0/${BASE_ID}/${SETTINGS_TABLE}/${authRecord.id}`, {
+                        method: "PATCH", headers: { "Authorization": `Bearer ${AIRTABLE_PAT}`, "Content-Type": "application/json" },
+                        body: JSON.stringify({ fields: { "Title": newId, "Value": newPass } })
+                    });
+                    if(response.ok) {
+                        liveAdminId = newId; liveAdminPass = newPass;
+                        showAlert("تم تغيير بيانات دخول الإدارة بنجاح داخل القاعدة! 🔐");
+                    }
+                }
+            } catch(e) { showAlert("فشل في تعديل بيانات الإدارة."); }
+        }
+
+        function logout() {
+            isAdminLoggedIn = false; // إلغاء تفعيل حالة الإدارة عند الخروج المتعمد
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('adminSection').style.display = 'none';
+            document.getElementById('studentDashboardSection').style.display = 'none';
+            document.getElementById('navProfileBtn').innerText = "صفحتي التعليمية";
+            document.getElementById('studentIdInput').value = '';
+            document.getElementById('studentPasswordInput').value = '';
+            updateReviewDeleteButtonsVisibility();
+        }
+    </script>
+</body>
+</html>
